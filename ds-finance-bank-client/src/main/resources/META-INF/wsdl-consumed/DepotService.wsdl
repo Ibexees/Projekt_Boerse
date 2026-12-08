@@ -1,0 +1,29 @@
+<wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://service/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns2="http://schemas.xmlsoap.org/soap/http" xmlns:ns1="http://common/" name="DepotServiceBeanImpl" targetNamespace="http://service/">
+    <wsdl:import location="http://localhost:8080/ds-finance-bank/ws/DepotServiceBeanImpl/DepotServiceBeanImpl?wsdl=DepotServiceBean.wsdl" namespace="http://common/"> </wsdl:import>
+    <wsdl:binding name="DepotServiceBeanImplSoapBinding" type="ns1:DepotServiceBean">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <wsdl:operation name="getDepotStatus">
+            <soap:operation soapAction="" style="document"/>
+            <wsdl:input name="getDepotStatus">
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output name="getDepotStatusResponse">
+                <soap:body use="literal"/>
+            </wsdl:output>
+        </wsdl:operation>
+        <wsdl:operation name="getDepotStatusById">
+            <soap:operation soapAction="" style="document"/>
+            <wsdl:input name="getDepotStatusById">
+                <soap:body use="literal"/>
+            </wsdl:input>
+            <wsdl:output name="getDepotStatusByIdResponse">
+                <soap:body use="literal"/>
+            </wsdl:output>
+        </wsdl:operation>
+    </wsdl:binding>
+    <wsdl:service name="DepotServiceBeanImpl">
+        <wsdl:port binding="tns:DepotServiceBeanImplSoapBinding" name="DepotServiceBeanImplPort">
+            <soap:address location="http://localhost:8080/ds-finance-bank/ws/DepotServiceBeanImpl/DepotServiceBeanImpl"/>
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>
