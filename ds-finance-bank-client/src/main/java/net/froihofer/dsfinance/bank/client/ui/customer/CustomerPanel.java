@@ -3,10 +3,10 @@ package net.froihofer.dsfinance.bank.client.ui.customer;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.util.concurrent.ExecutionException;
 
 import common.DepotStatusDTO;
 import net.froihofer.dsfinance.bank.client.service.DepotSoapClient;
-import java.util.concurrent.ExecutionException;
 
 public class CustomerPanel extends JPanel {
 
@@ -64,7 +64,6 @@ public class CustomerPanel extends JPanel {
                 BorderFactory.createTitledBorder("Portfolio Holdings"));
 
         portfolioPanel.add(new JScrollPane(portfolioTable));
-
         portfolioPanel.add(depotStatusLabel, BorderLayout.SOUTH);
 
         add(portfolioPanel);
