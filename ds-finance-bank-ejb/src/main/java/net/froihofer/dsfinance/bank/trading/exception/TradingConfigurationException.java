@@ -1,4 +1,15 @@
 package net.froihofer.dsfinance.bank.trading.exception;
 
-public class TradingConfigurationException {
+/**
+ * Represents missing or invalid trading configuration.
+ */
+public class TradingConfigurationException extends TradingServiceException {
+
+    public TradingConfigurationException(String message) {
+        super(message);
+    }
+
+    public TradingConfigurationException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }

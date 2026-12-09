@@ -1,4 +1,11 @@
 package net.froihofer.dsfinance.bank.trading.exception;
 
-public class TradingTimeoutException {
+/**
+ * Represents connection or response timeout errors.
+ */
+public class TradingTimeoutException extends TradingServiceException {
+
+    public TradingTimeoutException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }
