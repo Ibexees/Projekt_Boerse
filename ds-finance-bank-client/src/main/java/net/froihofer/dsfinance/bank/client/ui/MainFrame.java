@@ -63,6 +63,14 @@ public class MainFrame extends JFrame {
             );
         });
 
+        // Stock search action
+        customerPanel.getSearchButton().addActionListener(e -> {
+            customerPanel.searchStocks(
+                    loginPanel.getUsername(),
+                    loginPanel.getPassword()
+            );
+        });
+
         showLogin();
     }
 

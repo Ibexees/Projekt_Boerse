@@ -8,6 +8,9 @@ import java.util.concurrent.ExecutionException;
 import common.service.DepotStatusDTO;
 import net.froihofer.dsfinance.bank.client.service.DepotSoapClient;
 
+import common.service.StockDTO;
+import net.froihofer.dsfinance.bank.client.service.StockSoapClient;
+import java.util.List;
 
 public class CustomerPanel extends JPanel {
 
@@ -15,6 +18,8 @@ public class CustomerPanel extends JPanel {
     private final JTable stockTable;
     private final JTable portfolioTable;
     private final JLabel totalValueLabel;
+    private final StockSoapClient stockSoapClient = new StockSoapClient();
+    private final JButton searchButton = new JButton("Search");
 
     private final DepotSoapClient depotSoapClient = new DepotSoapClient();
     private final JLabel depotStatusLabel = new JLabel("Depot not loaded");
@@ -30,9 +35,9 @@ public class CustomerPanel extends JPanel {
 
         searchField = new JTextField(25);
 
-        searchPanel.add(new JLabel("Stock Symbol:"));
+        searchPanel.add(new JLabel("Company Name:"));
         searchPanel.add(searchField);
-        searchPanel.add(new JButton("Search"));
+        searchPanel.add(searchButton);
 
         add(searchPanel);
 
@@ -120,6 +125,64 @@ public class CustomerPanel extends JPanel {
 
                 } catch (ExecutionException e) {
                     depotStatusLabel.setText("SOAP request failed");
+                }
+            }
+        }.execute();
+    }
+
+    public JButton getSearchButton() {
+        return searchButton;
+    }
+
+    public void searchStocks(String username, String password) {
+
+        String companyName = searchField.getText().trim();
+
+        if (companyName.isEmpty()) {
+            return;
+        }
+
+        searchButton.setEnabled(false);
+
+        new SwingWorker<List<StockDTO>, Void>() {
+
+            @Override
+            protected List<StockDTO> doInBackground() {
+                return stockSoapClient.searchStocks(
+                        companyName, username, password);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    List<StockDTO> stocks = get();
+
+                    DefaultTableModel model =
+                            (DefaultTableModel) stockTable.getModel();
+
+                    model.setRowCount(0);
+
+                    for (StockDTO stock : stocks) {
+                        model.addRow(new Object[]{
+                                stock.getCompanyName(),
+                                stock.getSymbol(),
+                                stock.getPrice(),
+                                stock.getMarketCapitalization()
+                        });
+                    }
+
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+
+                } catch (ExecutionException e) {
+                    JOptionPane.showMessageDialog(
+                            CustomerPanel.this,
+                            "Stock search failed",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                } finally {
+                    searchButton.setEnabled(true);
                 }
             }
         }.execute();
