@@ -1,5 +1,12 @@
-<?xml version='1.0' encoding='UTF-8'?><wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://service/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns2="http://schemas.xmlsoap.org/soap/http" xmlns:ns1="http://service.common/" name="DepotServiceBeanImpl" targetNamespace="http://service/">
-  <wsdl:import location="http://localhost:8080/ds-finance-bank/ws/DepotServiceBeanImpl/DepotServiceBeanImpl?wsdl=DepotServiceBean.wsdl" namespace="http://service.common/">
+<?xml version='1.0' encoding='UTF-8'?>
+<wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:tns="http://service/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:ns1="http://service.common/"
+                  name="DepotServiceBeanImpl"
+                  targetNamespace="http://service/">
+  <wsdl:import location="http://localhost:8080/ds-finance-bank/ws/DepotServiceBeanImpl/DepotServiceBeanImpl?wsdl=DepotServiceBean.wsdl"
+               namespace="http://service.common/">
     </wsdl:import>
   <wsdl:binding name="DepotServiceBeanImplSoapBinding" type="ns1:DepotServiceBean">
     <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
