@@ -23,3 +23,5 @@ pom.xml.releaseBackup
 # Default ignored files
 .idea
 *.iml
+
+.env
