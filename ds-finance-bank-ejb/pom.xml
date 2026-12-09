@@ -41,11 +41,16 @@
       <artifactId>commons-codec</artifactId>
       <version>1.15</version>
     </dependency>
+
     <dependency>
       <groupId>jakarta.platform</groupId>
       <artifactId>jakarta.jakartaee-api</artifactId>
       <version>${jakartaee.version}</version>
+      <!-- Jakarta EE APIs are provided by WildFly at runtime.
+     Prevents duplicate API libraries in the EAR. -->
+      <scope>provided</scope>
     </dependency>
+
     <dependency>
       <groupId>com.fasterxml.jackson.jakarta.rs</groupId>
       <artifactId>jackson-jakarta-rs-json-provider</artifactId>

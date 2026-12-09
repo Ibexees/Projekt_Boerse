@@ -24,4 +24,8 @@ pom.xml.releaseBackup
 .idea
 *.iml
 
+# Trading Service credentials
 .env
+.env.*
+!.env.example
+
