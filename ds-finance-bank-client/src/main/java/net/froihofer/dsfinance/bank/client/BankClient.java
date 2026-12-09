@@ -14,6 +14,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import service.DepotServiceBeanImpl;
 
+import javax.swing.SwingUtilities;
+import net.froihofer.dsfinance.bank.client.ui.MainFrame;
+
 
 
 /**
@@ -61,7 +64,9 @@ public class BankClient {
   }
 
   public static void main(String[] args) {
-    BankClient client = new BankClient();
-    client.run();
+    SwingUtilities.invokeLater(() -> {
+      MainFrame frame = new MainFrame();
+      frame.setVisible(true);
+    });
   }
 }
