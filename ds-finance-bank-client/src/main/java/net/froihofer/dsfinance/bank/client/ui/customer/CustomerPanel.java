@@ -110,6 +110,9 @@ public class CustomerPanel extends JPanel {
                     depotStatusLabel.setText(
                             "Customer ID: " + status.getCustomerId());
 
+                    totalValueLabel.setText(
+                            status.getTotalCurrent().toPlainString());
+
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                     depotStatusLabel.setText("Request interrupted");
