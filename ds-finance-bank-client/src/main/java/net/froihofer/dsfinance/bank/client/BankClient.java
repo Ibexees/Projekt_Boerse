@@ -5,8 +5,8 @@ import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 
-import common.DepotServiceBean;
-import common.DepotStatusDTO;
+import common.service.DepotServiceBean;
+import common.service.DepotStatusDTO;
 import jakarta.xml.ws.BindingProvider;
 import net.froihofer.util.AuthCallbackHandler;
 import net.froihofer.util.WildflyJndiLookupHelper;
@@ -16,6 +16,7 @@ import service.DepotServiceBeanImpl;
 
 import javax.swing.SwingUtilities;
 import net.froihofer.dsfinance.bank.client.ui.MainFrame;
+
 
 
 

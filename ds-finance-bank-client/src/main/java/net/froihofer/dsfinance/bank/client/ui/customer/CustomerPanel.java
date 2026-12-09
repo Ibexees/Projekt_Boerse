@@ -5,8 +5,9 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.concurrent.ExecutionException;
 
-import common.DepotStatusDTO;
+import common.service.DepotStatusDTO;
 import net.froihofer.dsfinance.bank.client.service.DepotSoapClient;
+
 
 public class CustomerPanel extends JPanel {
 

@@ -1,8 +1,8 @@
 package service;
 
-import common.DepotServiceBean;
-import common.DepotStatusDTO;
-import common.StockPositionDTO;
+import common.service.DepotServiceBean;
+import common.dto.DepotStatusDTO;
+import common.dto.StockPositionDTO;
 
 import jakarta.annotation.security.PermitAll;
 import jakarta.ejb.Stateless;
@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 
 @Stateless(name = "DepotServiceBeanImpl")
 @WebService(
-        endpointInterface = "common.DepotServiceBean",
+        endpointInterface = "common.service.DepotServiceBean",
         serviceName = "DepotServiceBeanImpl"
 )
 @PermitAll

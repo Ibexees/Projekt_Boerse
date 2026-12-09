@@ -1,5 +1,6 @@
-package common;
+package common.service;
 
+import common.dto.DepotStatusDTO;
 import jakarta.jws.WebService;
 
 @WebService
