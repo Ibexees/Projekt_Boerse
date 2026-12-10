@@ -17,6 +17,9 @@ public class MainFrame extends JFrame {
     private final CustomerPanel customerPanel = new CustomerPanel();
     private final EmployeePanel employeePanel = new EmployeePanel();
 
+    private final JToggleButton customerButton = new JToggleButton("Customer");
+    private final JToggleButton employeeButton = new JToggleButton("Employee");
+
     public MainFrame() {
         setTitle("Bank Application");
         setSize(1200, 800);
@@ -28,8 +31,11 @@ public class MainFrame extends JFrame {
         // Navigation
         navigationPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
 
-        JButton customerButton = new JButton("Customer");
-        JButton employeeButton = new JButton("Employee");
+        // Only one view can be selected at a time.
+        ButtonGroup viewGroup = new ButtonGroup();
+        viewGroup.add(customerButton);
+        viewGroup.add(employeeButton);
+
         JButton logoutButton = new JButton("Logout");
 
         navigationPanel.add(customerButton);
@@ -81,11 +87,15 @@ public class MainFrame extends JFrame {
 
     public void showCustomer() {
         navigationPanel.setVisible(true);
+        customerButton.setSelected(true);
         cardLayout.show(contentPanel, "CUSTOMER");
     }
 
     public void showEmployee() {
         navigationPanel.setVisible(true);
+        employeeButton.setSelected(true);
         cardLayout.show(contentPanel, "EMPLOYEE");
     }
+
+
 }
