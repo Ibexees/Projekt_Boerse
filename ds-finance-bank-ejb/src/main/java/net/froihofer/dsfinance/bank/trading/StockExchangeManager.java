@@ -1,7 +1,7 @@
 package net.froihofer.dsfinance.bank.trading;
 
 import net.froihofer.dsfinance.bank.trading.config.TradingConfig;
-import net.froihofer.dsfinance.bank.trading.dto.TradingStockDTO;
+import common.dto.StockDTO;
 import net.froihofer.dsfinance.bank.trading.mapper.TradingResponseMapper;
 import net.froihofer.dsfinance.bank.trading.exception.TradingServiceException;
 import net.froihofer.dsfinance.bank.trading.exception.TradingHttpException;
@@ -81,21 +81,21 @@ public class StockExchangeManager {
     // TODO: Remove @PermitAll after testing and configure proper access permissions.
     @PermitAll
     // Searches for stocks by company name.
-    public List<TradingStockDTO> search(String partOfCompanyName) {
+    public List<StockDTO> search(String partOfCompanyName) {
         return executeGet(baseTarget
                 .path("search")
                 .queryParam("partOfCompanyName", partOfCompanyName));
     }
 
     // Retrieves current quotes for one or more stock symbols.
-    public List<TradingStockDTO> quote(List<String> symbols) {
+    public List<StockDTO> quote(List<String> symbols) {
         return executeGet(baseTarget
                 .path(String.join(",", symbols))
                 .path("quote"));
     }
 
     // Retrieves historical prices for a stock.
-    public List<TradingStockDTO> history(String symbol) {
+    public List<StockDTO> history(String symbol) {
         return executeGet(baseTarget
                 .path(symbol)
                 .path("history"));
@@ -114,7 +114,7 @@ public class StockExchangeManager {
     // ==================== HTTP REQUESTS ====================
 
     // Executes a GET request and maps the response to stock DTOs.
-    private List<TradingStockDTO> executeGet(WebTarget target) {
+    private List<StockDTO> executeGet(WebTarget target) {
         try (Response response = target
                 .request(MediaType.APPLICATION_JSON)
                 .get()) {

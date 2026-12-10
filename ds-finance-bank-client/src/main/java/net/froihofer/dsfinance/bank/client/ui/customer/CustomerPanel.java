@@ -166,7 +166,7 @@ public class CustomerPanel extends JPanel {
                         model.addRow(new Object[]{
                                 stock.getCompanyName(),
                                 stock.getSymbol(),
-                                stock.getPrice(),
+                                stock.getLastTradePrice(),
                                 stock.getMarketCapitalization()
                         });
                     }

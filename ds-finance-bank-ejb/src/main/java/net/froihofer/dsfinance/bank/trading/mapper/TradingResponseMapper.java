@@ -4,7 +4,7 @@ import jakarta.ws.rs.ProcessingException;
 import jakarta.ws.rs.core.GenericType;
 import jakarta.ws.rs.core.Response;
 
-import net.froihofer.dsfinance.bank.trading.dto.TradingStockDTO;
+import common.dto.StockDTO;
 import net.froihofer.dsfinance.bank.trading.exception.TradingMappingException;
 
 import java.math.BigDecimal;
@@ -18,10 +18,10 @@ public final class TradingResponseMapper {
     private TradingResponseMapper() {
     }
 
-    public static List<TradingStockDTO> readStocks(Response response) {
+    public static List<StockDTO> readStocks(Response response) {
         try {
             return response.readEntity(
-                    new GenericType<List<TradingStockDTO>>() {}
+                    new GenericType<List<StockDTO>>() {}
             );
 
         } catch (ProcessingException e) {

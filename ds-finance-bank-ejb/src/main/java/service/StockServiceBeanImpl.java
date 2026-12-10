@@ -26,15 +26,6 @@ public class StockServiceBeanImpl implements StockServiceBean {
 
     @Override
     public List<StockDTO> searchStocks(String companyName) {
-
-        return stockExchangeManager.search(companyName)
-                .stream()
-                .map(stock -> new StockDTO(
-                        stock.getSymbol(),
-                        stock.getCompanyName(),
-                        stock.getLastTradePrice(),
-                        stock.getMarketCapitalization()
-                ))
-                .toList();
+        return stockExchangeManager.search(companyName);
     }
 }
