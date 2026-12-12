@@ -13,7 +13,7 @@
             <!-- Even wildcard * is supported -->
             <ejb-name>*</ejb-name>
             <!-- Name of the security domain which is configured in the EJB3 subsystem -->
-            <s:security-domain>other</s:security-domain>
+            <s:security-domain>BankDomain</s:security-domain>
         </s:security>
     </assembly-descriptor>
 </jboss:ejb-jar>

@@ -1,4 +1,4 @@
-package net.froihofer.dsfinance.bank.entity;
+package common.enums;
 
 public enum CountryCode {
     AT,

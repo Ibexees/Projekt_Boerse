@@ -3,10 +3,14 @@ package net.froihofer.dsfinance.bank.repository;
 import jakarta.ejb.*;
 import jakarta.persistence.*;
 import net.froihofer.dsfinance.bank.entity.*;
+import jakarta.annotation.security.PermitAll;
 
 import java.util.List;
 
 @Stateless
+// Internal repository without remote access.
+// Authorization is enforced at the service layer.
+@PermitAll
 @TransactionAttribute(TransactionAttributeType.MANDATORY)
 public class CustomerRepository {
 

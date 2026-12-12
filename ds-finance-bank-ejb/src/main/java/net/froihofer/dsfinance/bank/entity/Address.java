@@ -1,5 +1,6 @@
 package net.froihofer.dsfinance.bank.entity;
 
+import common.enums.CountryCode;
 import jakarta.persistence.*;
 
 @Entity

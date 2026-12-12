@@ -4,7 +4,7 @@
     Execution steps:
 
     1. Load environment variables
-       Provide credentials for Trading Service authentication.
+       Provide credentials for Trading Service authentication and employee initialization.
 
     2. Check and start WildFly
        Ensure the application server is available.
@@ -118,7 +118,7 @@ try {
 
     $step = 'Environment configuration'
 
-    Write-Step '1' 'Loading environment variables...' 'Required for Trading Service authentication.'
+    Write-Step '1' 'Loading environment variables...' 'Required for Trading Service authentication and employee initialization.'
 
     if (-not (Test-Path -LiteralPath $wrapper -PathType Leaf)) {
         throw 'Maven Wrapper not found. Expected mvnw.cmd in the project root.'
@@ -133,7 +133,7 @@ try {
     $credentials = @{}
 
     foreach ($line in (Get-Content -LiteralPath $envFile)) {
-        if ($line -match '^\s*(?:export\s+)?(TRADING_USERNAME|TRADING_PASSWORD)\s*=\s*(.*?)\s*$') {
+        if ($line -match '^\s*(?:export\s+)?(TRADING_USERNAME|TRADING_PASSWORD|BANK_EMPLOYEE_USERNAME|BANK_EMPLOYEE_PASSWORD)\s*=\s*(.*?)\s*$') {
             $name = $Matches[1]
             $value = $Matches[2]
 
@@ -148,7 +148,12 @@ try {
         }
     }
 
-    foreach ($name in @('TRADING_USERNAME', 'TRADING_PASSWORD')) {
+    foreach ($name in @(
+        'TRADING_USERNAME',
+        'TRADING_PASSWORD',
+        'BANK_EMPLOYEE_USERNAME',
+        'BANK_EMPLOYEE_PASSWORD'
+    )) {
         if ([string]::IsNullOrWhiteSpace($credentials[$name])) {
             throw "Missing $name in .env."
         }
@@ -158,7 +163,7 @@ try {
         )
     }
 
-    Write-Ok 'Trading credentials loaded without displaying their values.'
+    Write-Ok 'Trading and employee credentials loaded without displaying their values.'
 
 
     # Step 2: Check and start WildFly.

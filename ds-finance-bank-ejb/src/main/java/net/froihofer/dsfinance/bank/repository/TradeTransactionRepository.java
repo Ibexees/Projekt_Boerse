@@ -1,5 +1,6 @@
 package net.froihofer.dsfinance.bank.repository;
 
+import common.enums.TradeStatus;
 import jakarta.ejb.*;
 import jakarta.persistence.*;
 import net.froihofer.dsfinance.bank.entity.*;

@@ -1,5 +1,6 @@
 package net.froihofer.dsfinance.bank.entity;
 
+import common.enums.TradeStatus;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;

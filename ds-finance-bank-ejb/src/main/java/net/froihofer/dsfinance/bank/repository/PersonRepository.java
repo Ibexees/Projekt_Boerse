@@ -6,10 +6,14 @@ import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import net.froihofer.dsfinance.bank.entity.Person;
+import jakarta.annotation.security.PermitAll;
 
 // Stateless EJB for database access
 @Stateless
 
+// Internal repository without remote access.
+// Authorization is enforced at the service layer.
+@PermitAll
 // Requires an existing transaction from the service
 @TransactionAttribute(TransactionAttributeType.MANDATORY)
 public class PersonRepository {

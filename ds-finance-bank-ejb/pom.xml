@@ -63,6 +63,14 @@
       <version>${cxf.version}</version>
       <scope>provided</scope>
     </dependency>
+
+    <!-- BCrypt password hashing for customer authentication -->
+    <dependency>
+      <groupId>org.mindrot</groupId>
+      <artifactId>jbcrypt</artifactId>
+      <version>0.4</version>
+    </dependency>
+
   </dependencies>
 
   <build>
