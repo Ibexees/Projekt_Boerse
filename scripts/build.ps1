@@ -218,6 +218,21 @@ try {
 
     Write-Ok 'WildFly HTTP and management ports are available.'
 
+    # Configure Elytron before deploying the application
+    $step = 'Elytron configuration'
+
+    $cli = Join-Path $WildFlyHome 'bin\jboss-cli.bat'
+    $elytronConfig = Join-Path $PSScriptRoot 'configure-elytron.cli'
+
+    $env:NOPAUSE = 'true'
+
+    & $cli --connect "--file=$elytronConfig"
+
+    if ($LASTEXITCODE -ne 0) {
+        throw 'Elytron configuration failed.'
+    }
+
+    Write-Ok 'Elytron configuration successful.'
 
     # Step 3: Build server modules.
 
