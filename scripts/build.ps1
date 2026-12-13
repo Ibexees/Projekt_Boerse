@@ -4,10 +4,13 @@
     Execution steps:
 
     1. Load environment variables
-       Provide credentials for Trading Service authentication and employee initialization.
+       Provide credentials for Trading Service authentication
+       and employee initialization.
 
-    2. Check and start WildFly
-       Ensure the application server is available.
+    2. Check, start and configure WildFly
+       Start WildFly if necessary.
+       Wait until the server is fully initialized.
+       Configure Elytron for database-backed authentication.
 
     3. Build server modules
        Compile Common, EJB, Web and EAR in dependency order.
@@ -16,7 +19,7 @@
        Replace the existing application and wait for deployment completion.
 
     5. Check WSDL availability
-       Ensure the updated SOAP service contracts are accessible.
+       Ensure the required SOAP service contracts are accessible.
 
     6. Build client
        Generate SOAP classes using Apache CXF, compile and package the client.
@@ -25,9 +28,8 @@
        Ensure the server EAR and client JAR have been created.
 
     IMPORTANT: Execution order matters.
-    The server must be built and successfully deployed before the client
-    is built because Apache CXF generates client classes from the live WSDL.
-    Otherwise, outdated or unavailable service contracts may cause build errors.
+    The server must be successfully deployed before building
+    the client because some WSDL imports require a running server.
 
     The script stops if any step fails.
     The Swing client must be started manually.
@@ -225,6 +227,26 @@ try {
     $elytronConfig = Join-Path $PSScriptRoot 'configure-elytron.cli'
 
     $env:NOPAUSE = 'true'
+
+    # Wait until WildFly is fully initialized
+    $deadline = (Get-Date).AddSeconds(120)
+
+    do {
+        $result = & $cli --connect '--command=:read-attribute(name=server-state)' 2>&1
+
+        if ($LASTEXITCODE -eq 0 -and ($result -match '"result" => "running"')) {
+            break
+        }
+
+        if ((Get-Date) -ge $deadline) {
+            throw 'WildFly is not ready.'
+        }
+
+        Start-Sleep -Seconds 2
+    } while ($true)
+
+    Write-Ok 'WildFly is fully initialized.'
+
 
     & $cli --connect "--file=$elytronConfig"
 

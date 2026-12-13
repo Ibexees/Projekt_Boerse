@@ -4,11 +4,29 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
+import common.service.CountryCode;
+import common.service.NewCustomerDTO;
+import common.service.CustomerDTO;
+import net.froihofer.dsfinance.bank.client.service.CustomerSoapClient;
+
 public class EmployeePanel extends JPanel {
 
     private final JTable customerTable;
     private final JTable stockTable;
     private final JTable portfolioTable;
+
+    // Customer registration fields
+    private final JTextField firstNameField = new JTextField();
+    private final JTextField lastNameField = new JTextField();
+    private final JComboBox<String> countryCodeField =
+            new JComboBox<>(new String[]{"AT", "DE", "CH"});
+    private final JTextField cityField = new JTextField();
+    private final JTextField streetField = new JTextField();
+    private final JTextField numberField = new JTextField();
+    private final JTextField usernameField = new JTextField();
+    private final JPasswordField passwordField = new JPasswordField();
+    private final JButton createCustomerButton =
+            new JButton("Create Customer");
 
     public EmployeePanel() {
         setLayout(new BorderLayout(10, 10));
@@ -83,22 +101,37 @@ public class EmployeePanel extends JPanel {
     }
 
     private JPanel createCustomerPanel() {
-        JPanel panel = new JPanel(new GridLayout(4, 2, 5, 5));
+        JPanel panel = new JPanel(new GridLayout(9, 2, 5, 5));
 
         panel.setBorder(
                 BorderFactory.createTitledBorder("Create Customer"));
 
         panel.add(new JLabel("First Name:"));
-        panel.add(new JTextField());
+        panel.add(firstNameField);
 
         panel.add(new JLabel("Last Name:"));
-        panel.add(new JTextField());
+        panel.add(lastNameField);
 
-        panel.add(new JLabel("Address:"));
-        panel.add(new JTextField());
+        panel.add(new JLabel("Country:"));
+        panel.add(countryCodeField);
+
+        panel.add(new JLabel("City:"));
+        panel.add(cityField);
+
+        panel.add(new JLabel("Street:"));
+        panel.add(streetField);
+
+        panel.add(new JLabel("House Number:"));
+        panel.add(numberField);
+
+        panel.add(new JLabel("Username:"));
+        panel.add(usernameField);
+
+        panel.add(new JLabel("Password:"));
+        panel.add(passwordField);
 
         panel.add(new JLabel());
-        panel.add(new JButton("Create Customer"));
+        panel.add(createCustomerButton);
 
         return panel;
     }
@@ -133,5 +166,70 @@ public class EmployeePanel extends JPanel {
                 return false;
             }
         });
+    }
+
+    public JButton getCreateCustomerButton() {
+        return createCustomerButton;
+    }
+
+    public void createCustomer(String username, String password) {
+
+        // Map form fields to the SOAP request DTO
+        NewCustomerDTO data = new NewCustomerDTO();
+
+        data.setFirstName(firstNameField.getText().trim());
+        data.setLastName(lastNameField.getText().trim());
+        data.setCountryCode(CountryCode.valueOf(
+                (String) countryCodeField.getSelectedItem()));
+        data.setCity(cityField.getText().trim());
+        data.setStreet(streetField.getText().trim());
+        data.setNumber(numberField.getText().trim());
+        data.setUsername(usernameField.getText().trim());
+        data.setPassword(new String(passwordField.getPassword()));
+
+        // Prevent duplicate submissions
+        createCustomerButton.setEnabled(false);
+
+        // Execute the SOAP request outside the UI thread
+        new SwingWorker<CustomerDTO, Void>() {
+
+            @Override
+            protected CustomerDTO doInBackground() {
+                return new CustomerSoapClient()
+                        .createCustomer(data, username, password);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    CustomerDTO customer = get();
+
+                    JOptionPane.showMessageDialog(
+                            EmployeePanel.this,
+                            "Customer created. ID: "
+                                    + customer.getCustomerId());
+                    // Clear the form after successful customer creation
+                    firstNameField.setText("");
+                    lastNameField.setText("");
+                    countryCodeField.setSelectedIndex(0);
+                    cityField.setText("");
+                    streetField.setText("");
+                    numberField.setText("");
+                    usernameField.setText("");
+                    passwordField.setText("");
+
+                } catch (Exception e) {
+                    JOptionPane.showMessageDialog(
+                            EmployeePanel.this,
+                            "Customer creation failed.",
+                            "Error",
+                            JOptionPane.ERROR_MESSAGE);
+                } finally {
+                    data.setPassword(null);
+                    passwordField.setText("");
+                    createCustomerButton.setEnabled(true);
+                }
+            }
+        }.execute();
     }
 }

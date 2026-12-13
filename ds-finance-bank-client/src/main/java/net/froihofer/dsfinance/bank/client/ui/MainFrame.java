@@ -77,6 +77,14 @@ public class MainFrame extends JFrame {
             );
         });
 
+        // Create customer action
+        employeePanel.getCreateCustomerButton().addActionListener(e -> {
+            employeePanel.createCustomer(
+                    loginPanel.getUsername(),
+                    loginPanel.getPassword()
+            );
+        });
+
         showLogin();
     }
 
