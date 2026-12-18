@@ -1,22 +1,7 @@
-<?xml version='1.0'
-        encoding='UTF-8'?><wsdl:definitions xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
-                                            xmlns:tns="http://service/"
-                                            xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
-                                            xmlns:ns1="http://service.common/"
-                                            name="CustomerServiceBeanImpl"
-                                            targetNamespace="http://service/">
-
-  <wsdl:import
-          location="CustomerServiceContract.xml"
-          namespace="http://service.common/">
-  </wsdl:import>
-
-  <wsdl:binding
-          name="CustomerServiceBeanImplSoapBinding"
-          type="ns1:CustomerServiceBean">
-    <soap:binding
-            style="document"
-            transport="http://schemas.xmlsoap.org/soap/http"/>
+<wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:tns="http://service/" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:ns2="http://schemas.xmlsoap.org/soap/http" xmlns:ns1="http://service.common/" name="CustomerServiceBeanImpl" targetNamespace="http://service/">
+  <wsdl:import location="./CustomerServiceContract.xml" namespace="http://service.common/"> </wsdl:import>
+  <wsdl:binding name="CustomerServiceBeanImplSoapBinding" type="ns1:CustomerServiceBean">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
     <wsdl:operation name="createCustomer">
       <soap:operation soapAction="" style="document"/>
       <wsdl:input name="createCustomer">
@@ -26,10 +11,36 @@
         <soap:body use="literal"/>
       </wsdl:output>
     </wsdl:operation>
+    <wsdl:operation name="findCustomerByID">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="findCustomerByID">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="findCustomerByIDResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="findCustomerByName">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="findCustomerByName">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="findCustomerByNameResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="findCustomerByUserName">
+      <soap:operation soapAction="" style="document"/>
+      <wsdl:input name="findCustomerByUserName">
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output name="findCustomerByUserNameResponse">
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
   </wsdl:binding>
   <wsdl:service name="CustomerServiceBeanImpl">
-    <wsdl:port binding="tns:CustomerServiceBeanImplSoapBinding"
-               name="CustomerServiceBeanImplPort">
+    <wsdl:port binding="tns:CustomerServiceBeanImplSoapBinding" name="CustomerServiceBeanImplPort">
       <soap:address location="https://localhost:8443/ds-finance-bank/ws/CustomerServiceBeanImpl/CustomerServiceBeanImpl"/>
     </wsdl:port>
   </wsdl:service>
