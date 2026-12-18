@@ -1,31 +1,32 @@
-package common;
+package common.dto;
 
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.List;
-@XmlAccessorType(XmlAccessType.FIELD)
-public class DepotStatusDTO implements Serializable
 
-{
+@XmlAccessorType(XmlAccessType.FIELD)
+public class DepotStatusDTO implements Serializable {
+
     private long customerId;
     private List<StockPositionDTO> positions;
-    private double totalInvested;
-    private double totalCurrent;
+    private BigDecimal totalInvested;
+    private BigDecimal totalCurrent;
 
     public DepotStatusDTO() {}
 
-    public DepotStatusDTO(long customerId, List<StockPositionDTO> positions, double totalInvested, double totalCurrent)
-    {
+    public DepotStatusDTO(long customerId,
+                          List<StockPositionDTO> positions,
+                          BigDecimal totalInvested,
+                          BigDecimal totalCurrent) {
+
         this.customerId = customerId;
         this.positions = positions;
         this.totalInvested = totalInvested;
         this.totalCurrent = totalCurrent;
-
-
     }
-
 
     public long getCustomerId() {
         return customerId;
@@ -35,11 +36,11 @@ public class DepotStatusDTO implements Serializable
         return positions;
     }
 
-    public double getTotalInvested() {
+    public BigDecimal getTotalInvested() {
         return totalInvested;
     }
 
-    public double getTotalCurrent() {
+    public BigDecimal getTotalCurrent() {
         return totalCurrent;
     }
 }
