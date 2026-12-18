@@ -1,0 +1,19 @@
+# Create the JDBC realm for bank users
+if (outcome != success) of /subsystem=elytron/jdbc-realm=BankRealm:read-resource
+    /subsystem=elytron/jdbc-realm=BankRealm:add(principal-query=[{sql="SELECT PASSWORDHASH FROM PERSON WHERE USERNAME = ?",data-source=DsFinanceBankDS,modular-crypt-mapper={password-index=1}},{sql="SELECT PR.ROLE FROM PERSONROLE PR JOIN PERSON P ON PR.PERSONID = P.PERSONID WHERE P.USERNAME = ?",data-source=DsFinanceBankDS,attribute-mapping=[{index=1,to=groups}]}])
+end-if
+
+# Create the security domain for bank authentication
+if (outcome != success) of /subsystem=elytron/security-domain=BankDomain:read-resource
+    /subsystem=elytron/security-domain=BankDomain:add(default-realm=BankRealm,realms=[{realm=BankRealm,role-decoder=groups-to-roles}],permission-mapper=default-permission-mapper)
+end-if
+
+# Connect EJB security to BankDomain
+if (outcome != success) of /subsystem=ejb3/application-security-domain=BankDomain:read-resource
+    /subsystem=ejb3/application-security-domain=BankDomain:add(security-domain=BankDomain)
+end-if
+
+# Connect HTTP security to BankDomain
+if (outcome != success) of /subsystem=undertow/application-security-domain=BankDomain:read-resource
+    /subsystem=undertow/application-security-domain=BankDomain:add(security-domain=BankDomain)
+end-if

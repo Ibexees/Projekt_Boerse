@@ -1,0 +1,127 @@
+<wsdl:definitions xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" xmlns:ns1="http://service.common/" name="CustomerServiceBean" targetNamespace="http://service.common/">
+  <wsdl:types>
+    <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="http://service.common/" elementFormDefault="unqualified" targetNamespace="http://service.common/" version="1.0">
+      <xs:element name="createCustomer" type="tns:createCustomer"/>
+      <xs:element name="createCustomerResponse" type="tns:createCustomerResponse"/>
+      <xs:element name="findCustomerByID" type="tns:findCustomerByID"/>
+      <xs:element name="findCustomerByIDResponse" type="tns:findCustomerByIDResponse"/>
+      <xs:element name="findCustomerByName" type="tns:findCustomerByName"/>
+      <xs:element name="findCustomerByNameResponse" type="tns:findCustomerByNameResponse"/>
+      <xs:element name="findCustomerByUserName" type="tns:findCustomerByUserName"/>
+      <xs:element name="findCustomerByUserNameResponse" type="tns:findCustomerByUserNameResponse"/>
+      <xs:complexType name="createCustomer">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="arg0" type="tns:newCustomerDTO"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="newCustomerDTO">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="firstName" type="xs:string"/>
+          <xs:element minOccurs="0" name="lastName" type="xs:string"/>
+          <xs:element minOccurs="0" name="countryCode" type="tns:countryCode"/>
+          <xs:element minOccurs="0" name="city" type="xs:string"/>
+          <xs:element minOccurs="0" name="street" type="xs:string"/>
+          <xs:element minOccurs="0" name="number" type="xs:string"/>
+          <xs:element minOccurs="0" name="username" type="xs:string"/>
+          <xs:element minOccurs="0" name="password" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="createCustomerResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:customerDTO"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="customerDTO">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="customerId" type="xs:long"/>
+          <xs:element minOccurs="0" name="firstName" type="xs:string"/>
+          <xs:element minOccurs="0" name="lastName" type="xs:string"/>
+          <xs:element minOccurs="0" name="countryCode" type="tns:countryCode"/>
+          <xs:element minOccurs="0" name="city" type="xs:string"/>
+          <xs:element minOccurs="0" name="street" type="xs:string"/>
+          <xs:element minOccurs="0" name="number" type="xs:string"/>
+          <xs:element minOccurs="0" name="username" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="findCustomerByID">
+        <xs:sequence>
+          <xs:element name="arg0" type="xs:long"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="findCustomerByIDResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:customerDTO"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="findCustomerByName">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="arg0" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="findCustomerByNameResponse">
+        <xs:sequence>
+          <xs:element maxOccurs="unbounded" minOccurs="0" name="return" type="tns:customerDTO"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="findCustomerByUserName">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="arg0" type="xs:string"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:complexType name="findCustomerByUserNameResponse">
+        <xs:sequence>
+          <xs:element minOccurs="0" name="return" type="tns:customerDTO"/>
+        </xs:sequence>
+      </xs:complexType>
+      <xs:simpleType name="countryCode">
+        <xs:restriction base="xs:string">
+          <xs:enumeration value="AT"/>
+          <xs:enumeration value="DE"/>
+          <xs:enumeration value="CH"/>
+        </xs:restriction>
+      </xs:simpleType>
+    </xs:schema>
+  </wsdl:types>
+  <wsdl:message name="findCustomerByID">
+    <wsdl:part element="ns1:findCustomerByID" name="parameters"> </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="findCustomerByIDResponse">
+    <wsdl:part element="ns1:findCustomerByIDResponse" name="parameters"> </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="findCustomerByName">
+    <wsdl:part element="ns1:findCustomerByName" name="parameters"> </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="findCustomerByNameResponse">
+    <wsdl:part element="ns1:findCustomerByNameResponse" name="parameters"> </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="findCustomerByUserName">
+    <wsdl:part element="ns1:findCustomerByUserName" name="parameters"> </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="findCustomerByUserNameResponse">
+    <wsdl:part element="ns1:findCustomerByUserNameResponse" name="parameters"> </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="createCustomer">
+    <wsdl:part element="ns1:createCustomer" name="parameters"> </wsdl:part>
+  </wsdl:message>
+  <wsdl:message name="createCustomerResponse">
+    <wsdl:part element="ns1:createCustomerResponse" name="parameters"> </wsdl:part>
+  </wsdl:message>
+  <wsdl:portType name="CustomerServiceBean">
+    <wsdl:operation name="createCustomer">
+      <wsdl:input message="ns1:createCustomer" name="createCustomer"> </wsdl:input>
+      <wsdl:output message="ns1:createCustomerResponse" name="createCustomerResponse"> </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="findCustomerByID">
+      <wsdl:input message="ns1:findCustomerByID" name="findCustomerByID"> </wsdl:input>
+      <wsdl:output message="ns1:findCustomerByIDResponse" name="findCustomerByIDResponse"> </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="findCustomerByName">
+      <wsdl:input message="ns1:findCustomerByName" name="findCustomerByName"> </wsdl:input>
+      <wsdl:output message="ns1:findCustomerByNameResponse" name="findCustomerByNameResponse"> </wsdl:output>
+    </wsdl:operation>
+    <wsdl:operation name="findCustomerByUserName">
+      <wsdl:input message="ns1:findCustomerByUserName" name="findCustomerByUserName"> </wsdl:input>
+      <wsdl:output message="ns1:findCustomerByUserNameResponse" name="findCustomerByUserNameResponse"> </wsdl:output>
+    </wsdl:operation>
+  </wsdl:portType>
+</wsdl:definitions>
