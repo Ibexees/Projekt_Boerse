@@ -5,11 +5,11 @@ $step = 'WildFly startup'
 Write-Step '2' 'Checking WildFly...' 'The server must be running for deployment and SOAP services.'
 
 if ([string]::IsNullOrWhiteSpace($WildFlyHome)) {
-    $WildFlyHome = Read-Host '      Enter WildFly installation directory (not the bin directory)'
+    $WildFlyHome = $env:WILDFLY_PATH
 }
 
 if ([string]::IsNullOrWhiteSpace($WildFlyHome)) {
-    throw 'WildFly directory is required.'
+    throw 'WildFly directory not set. Configure WILDFLY_PATH in .env.'
 }
 
 $WildFlyHome = (Resolve-Path -LiteralPath $WildFlyHome.Trim().Trim('"')).Path

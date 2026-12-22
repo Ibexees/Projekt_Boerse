@@ -17,7 +17,7 @@ if (-not (Test-Path -LiteralPath $envFile -PathType Leaf)) {
 $credentials = @{}
 
 foreach ($line in (Get-Content -LiteralPath $envFile)) {
-    if ($line -match '^\s*(?:export\s+)?(TRADING_USERNAME|TRADING_PASSWORD|BANK_EMPLOYEE_USERNAME|BANK_EMPLOYEE_PASSWORD)\s*=\s*(.*?)\s*$') {
+    if ($line -match '^\s*(?:export\s+)?(TRADING_USERNAME|TRADING_PASSWORD|BANK_EMPLOYEE_USERNAME|BANK_EMPLOYEE_PASSWORD|WILDFLY_PATH)\s*=\s*(.*?)\s*$') {
         $name = $Matches[1]
         $value = $Matches[2]
 
@@ -36,7 +36,8 @@ foreach ($name in @(
     'TRADING_USERNAME',
     'TRADING_PASSWORD',
     'BANK_EMPLOYEE_USERNAME',
-    'BANK_EMPLOYEE_PASSWORD'
+    'BANK_EMPLOYEE_PASSWORD',
+    'WILDFLY_PATH'
 )) {
     if ([string]::IsNullOrWhiteSpace($credentials[$name])) {
         throw "Missing $name in .env."
@@ -48,3 +49,4 @@ foreach ($name in @(
 }
 
 Write-Ok 'Trading and employee credentials loaded without displaying their values.'
+Write-Ok "WildFly found: $wildflyPath"
