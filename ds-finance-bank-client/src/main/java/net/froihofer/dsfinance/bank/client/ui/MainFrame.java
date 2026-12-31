@@ -85,6 +85,21 @@ public class MainFrame extends JFrame {
             );
         });
 
+        // search customer action
+        employeePanel.getCustomerSearchButton().addActionListener( e -> {
+            employeePanel.findCustomer(
+                    loginPanel.getUsername(),loginPanel.getPassword()
+            );
+
+        });
+
+        employeePanel.getStockSearchButton().addActionListener(e -> {
+            employeePanel.searchStocks(
+                    loginPanel.getUsername(),
+                    loginPanel.getPassword()
+            );
+        });
+
         showLogin();
     }
 

@@ -14,6 +14,8 @@ import net.froihofer.dsfinance.bank.repository.*;
 import org.mindrot.jbcrypt.BCrypt;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Creates new customers and their associated entities.
@@ -89,6 +91,31 @@ public class CustomerServiceBeanImpl implements CustomerServiceBean {
         // Return customer data without the password
         return toDTO(savedCustomer);
     }
+
+    @Override
+    public CustomerDTO findCustomerByID(long customerId) {
+        Customer customer = customerRepository.findById(customerId);
+        return(toDTO(customer));
+    }
+
+    @Override
+    public List<CustomerDTO> findCustomerByName(String name) {
+        List<Customer> customerlist = customerRepository.findByName(name);
+        List<CustomerDTO> customerDTOList = new ArrayList<>();
+        for(Customer customer : customerlist)
+        {
+            customerDTOList.add(toDTO(customer));
+        }
+
+        return(customerDTOList);
+    }
+
+    @Override
+    public CustomerDTO findCustomerByUserName(String username) {
+        Customer customer = customerRepository.findByUsername(username);
+        return(toDTO(customer));
+    }
+
 
     // Validates mandatory customer data
     private void validate(NewCustomerDTO data) {
