@@ -8,4 +8,5 @@ import java.util.List;
 public interface StockServiceBean {
 
     List<StockDTO> searchStocks(String companyName);
+    List<StockDTO> getStockHistory(String symbols);
 }

@@ -17,6 +17,7 @@ public class StockSearchPanel extends JPanel {
 
     private final JTextField searchField = new JTextField(25);
     private final JButton searchButton = new JButton("Search");
+    private final JButton historyButton = new JButton("History");
     private final JTable stockTable = UiFactory.createTable(
             "Company", "Symbol", "Price", "Market Cap");
     private final StockSoapClient stockSoapClient = new StockSoapClient();
@@ -37,7 +38,14 @@ public class StockSearchPanel extends JPanel {
         return searchButton;
     }
 
-    /** Symbol of the selected stock, or null if no row is selected. */
+    public JButton getHistoryButton() {
+        return historyButton;
+    }
+
+
+    /**
+     * Symbol of the selected stock, or null if no row is selected.
+     */
     public String getSelectedSymbol() {
         int row = stockTable.getSelectedRow();
         return row < 0 ? null : (String) stockTable.getValueAt(row, 1);
@@ -82,6 +90,37 @@ public class StockSearchPanel extends JPanel {
 
                 } finally {
                     searchButton.setEnabled(true);
+                }
+            }
+        }.execute();
+    }
+
+    public void showHistory(String username, String password) {
+        String symbol = getSelectedSymbol();
+        if (symbol == null) {
+            JOptionPane.showMessageDialog(this, "Please select a stock first.");
+            return;
+        }
+        historyButton.setEnabled(false);
+
+        new SwingWorker<List<StockDTO>, Void>() {
+            @Override
+            protected List<StockDTO> doInBackground() {
+                return stockSoapClient.showHistory(symbol, username, password);
+            }
+
+            @Override
+            protected void done() {
+                try {
+                    new StockHistoryDialog(
+                            SwingUtilities.getWindowAncestor(StockSearchPanel.this),
+                            symbol, get()).setVisible(true);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                } catch (ExecutionException e) {
+                    UiFactory.showError(StockSearchPanel.this, "Loading history failed.", e);
+                } finally {
+                    historyButton.setEnabled(true);
                 }
             }
         }.execute();

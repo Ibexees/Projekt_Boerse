@@ -88,13 +88,15 @@ public class StockExchangeManager {
     }
 
     // Retrieves current quotes for one or more stock symbols.
-    public List<StockDTO> quote(List<String> symbols) {
+    @PermitAll
+    public List<StockDTO> quote(String symbols) {
         return executeGet(baseTarget
-                .path(String.join(",", symbols))
+                .path(symbols)
                 .path("quote"));
     }
 
     // Retrieves historical prices for a stock.
+    @PermitAll
     public List<StockDTO> history(String symbol) {
         return executeGet(baseTarget
                 .path(symbol)

@@ -53,6 +53,7 @@ public class CustomerPanel extends JPanel {
     public JButton getSearchButton() {
         return stockSearch.getSearchButton();
     }
+    public JButton getHistoryButton() { return historyButton; }
 
     public StockSearchPanel getStockSearch() {
         return stockSearch;
@@ -62,6 +63,10 @@ public class CustomerPanel extends JPanel {
 
     public void searchStocks(String username, String password) {
         stockSearch.searchStocks(username, password);
+    }
+
+    public void showHistory(String username, String password){
+        stockSearch.showHistory(username, password);
     }
 
     public void loadDepot(String username, String password) {

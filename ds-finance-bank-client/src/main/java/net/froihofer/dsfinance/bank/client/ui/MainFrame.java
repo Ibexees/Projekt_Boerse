@@ -77,6 +77,13 @@ public class MainFrame extends JFrame {
             );
         });
 
+        customerPanel.getHistoryButton().addActionListener(e -> {
+            customerPanel.showHistory(
+                    loginPanel.getUsername(),
+                    loginPanel.getPassword()
+            );
+        });
+
         // Create customer action
         employeePanel.getCreateCustomerButton().addActionListener(e -> {
             employeePanel.createCustomer(
@@ -95,6 +102,14 @@ public class MainFrame extends JFrame {
 
         employeePanel.getStockSearchButton().addActionListener(e -> {
             employeePanel.searchStocks(
+                    loginPanel.getUsername(),
+                    loginPanel.getPassword()
+            );
+        });
+
+
+        employeePanel.getHistoryButton().addActionListener(e -> {
+            employeePanel.showHistory(
                     loginPanel.getUsername(),
                     loginPanel.getPassword()
             );

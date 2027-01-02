@@ -148,6 +148,8 @@ public class EmployeePanel extends JPanel {
         return stockSearch.getSearchButton();
     }
 
+    public JButton getHistoryButton() {return historyButton;}
+
     public StockSearchPanel getStockSearch() {
         return stockSearch;
     }
@@ -156,6 +158,10 @@ public class EmployeePanel extends JPanel {
 
     public void searchStocks(String username, String password) {
         stockSearch.searchStocks(username, password);
+    }
+
+    public void showHistory(String username, String password) {
+        stockSearch.showHistory(username, password);
     }
 
     public void createCustomer(String username, String password) {
