@@ -1,100 +1,72 @@
 package net.froihofer.dsfinance.bank.client.ui.customer;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.concurrent.ExecutionException;
 
 import common.service.DepotStatusDTO;
 import net.froihofer.dsfinance.bank.client.service.DepotSoapClient;
+import net.froihofer.dsfinance.bank.client.ui.util.StockSearchPanel;
+import net.froihofer.dsfinance.bank.client.ui.util.UiFactory;
 
-import common.service.StockDTO;
-import net.froihofer.dsfinance.bank.client.service.StockSoapClient;
-import java.util.List;
-
+/**
+ * Customer view: stock search and trading, own portfolio and total value.
+ */
 public class CustomerPanel extends JPanel {
 
-    private final JTextField searchField;
-    private final JTable stockTable;
-    private final JTable portfolioTable;
-    private final JLabel totalValueLabel;
-    private final StockSoapClient stockSoapClient = new StockSoapClient();
-    private final JButton searchButton = new JButton("Search");
+    // ==================== Stocks ====================
+
+    private final JButton buyButton = new JButton("Buy Stock");
+    private final JButton sellButton = new JButton("Sell Stock");
+    private final JButton historyButton = new JButton("History");
+    private final StockSearchPanel stockSearch = new StockSearchPanel(
+            "Available Stocks", buyButton, sellButton, historyButton);
+
+    // ==================== Portfolio ====================
+
+    private final JTable portfolioTable = UiFactory.createTable(
+            "Company", "Shares", "Invested Value", "Current Value");
+    private final JLabel depotStatusLabel = new JLabel("Depot not loaded");
+    private final JLabel totalValueLabel = new JLabel("0.00");
 
     private final DepotSoapClient depotSoapClient = new DepotSoapClient();
-    private final JLabel depotStatusLabel = new JLabel("Depot not loaded");
 
     public CustomerPanel() {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
 
-        // Stock search
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchPanel.setBorder(
-                BorderFactory.createTitledBorder("Stock Search"));
-
-        searchField = new JTextField(25);
-
-        searchPanel.add(new JLabel("Company Name:"));
-        searchPanel.add(searchField);
-        searchPanel.add(searchButton);
-
-        add(searchPanel);
-
-        // Available stocks
-        stockTable = createTable(
-                "Company", "Symbol", "Price", "Market Cap");
-
-        JPanel stocksPanel = new JPanel(new BorderLayout());
-        stocksPanel.setBorder(
-                BorderFactory.createTitledBorder("Available Stocks"));
-
-        stocksPanel.add(new JScrollPane(stockTable), BorderLayout.CENTER);
-
-        JPanel actionsPanel = new JPanel();
-
-        actionsPanel.add(new JButton("Buy Stock"));
-        actionsPanel.add(new JButton("Sell Stock"));
-        actionsPanel.add(new JButton("History"));
-
-        stocksPanel.add(actionsPanel, BorderLayout.SOUTH);
-
-        add(stocksPanel);
-
-        // Portfolio holdings
-        portfolioTable = createTable(
-                "Company", "Shares", "Invested Value", "Current Value");
-
-        JPanel portfolioPanel = new JPanel(new BorderLayout());
-        portfolioPanel.setBorder(
-                BorderFactory.createTitledBorder("Portfolio Holdings"));
-
-        portfolioPanel.add(new JScrollPane(portfolioTable));
-        portfolioPanel.add(depotStatusLabel, BorderLayout.SOUTH);
-
-        add(portfolioPanel);
-
-        // Total portfolio value
-        JPanel totalPanel = new JPanel(new BorderLayout());
-
-        totalValueLabel = new JLabel("0.00");
-
-        totalPanel.add(new JLabel("Total Portfolio Value:"),
-                BorderLayout.WEST);
-
-        totalPanel.add(totalValueLabel, BorderLayout.EAST);
-
-        add(totalPanel);
+        add(stockSearch);
+        add(UiFactory.createTableSection(
+                "Portfolio Holdings", portfolioTable, null, depotStatusLabel));
+        add(createTotalSection());
     }
 
-    private JTable createTable(String... columns) {
-        return new JTable(new DefaultTableModel(columns, 0) {
+    private JPanel createTotalSection() {
+        JPanel section = new JPanel(new BorderLayout());
+        section.add(new JLabel("Total Portfolio Value:"), BorderLayout.WEST);
+        section.add(totalValueLabel, BorderLayout.EAST);
+        return section;
+    }
 
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
+    // ==================== Accessors for MainFrame wiring ====================
+
+    public JButton getSearchButton() {
+        return stockSearch.getSearchButton();
+    }
+    public JButton getHistoryButton() { return historyButton; }
+
+    public StockSearchPanel getStockSearch() {
+        return stockSearch;
+    }
+
+    // ==================== Actions ====================
+
+    public void searchStocks(String username, String password) {
+        stockSearch.searchStocks(username, password);
+    }
+
+    public void showHistory(String username, String password){
+        stockSearch.showHistory(username, password);
     }
 
     public void loadDepot(String username, String password) {
@@ -115,7 +87,6 @@ public class CustomerPanel extends JPanel {
 
                     depotStatusLabel.setText(
                             "Customer ID: " + status.getCustomerId());
-
                     totalValueLabel.setText(
                             status.getTotalCurrent().toPlainString());
 
@@ -125,64 +96,6 @@ public class CustomerPanel extends JPanel {
 
                 } catch (ExecutionException e) {
                     depotStatusLabel.setText("SOAP request failed");
-                }
-            }
-        }.execute();
-    }
-
-    public JButton getSearchButton() {
-        return searchButton;
-    }
-
-    public void searchStocks(String username, String password) {
-
-        String companyName = searchField.getText().trim();
-
-        if (companyName.isEmpty()) {
-            return;
-        }
-
-        searchButton.setEnabled(false);
-
-        new SwingWorker<List<StockDTO>, Void>() {
-
-            @Override
-            protected List<StockDTO> doInBackground() {
-                return stockSoapClient.searchStocks(
-                        companyName, username, password);
-            }
-
-            @Override
-            protected void done() {
-                try {
-                    List<StockDTO> stocks = get();
-
-                    DefaultTableModel model =
-                            (DefaultTableModel) stockTable.getModel();
-
-                    model.setRowCount(0);
-
-                    for (StockDTO stock : stocks) {
-                        model.addRow(new Object[]{
-                                stock.getCompanyName(),
-                                stock.getSymbol(),
-                                stock.getLastTradePrice(),
-                                stock.getMarketCapitalization()
-                        });
-                    }
-
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-
-                } catch (ExecutionException e) {
-                    JOptionPane.showMessageDialog(
-                            CustomerPanel.this,
-                            "Stock search failed",
-                            "Error",
-                            JOptionPane.ERROR_MESSAGE
-                    );
-                } finally {
-                    searchButton.setEnabled(true);
                 }
             }
         }.execute();

@@ -1,19 +1,16 @@
 package net.froihofer.dsfinance.bank.client.ui.employee;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 import common.service.CountryCode;
 import common.service.CustomerDTO;
 import common.service.NewCustomerDTO;
-import common.service.StockDTO;
 import net.froihofer.dsfinance.bank.client.service.CustomerSoapClient;
-import net.froihofer.dsfinance.bank.client.service.StockSoapClient;
-import net.froihofer.dsfinance.bank.client.ui.customer.CustomerPanel;
+import net.froihofer.dsfinance.bank.client.ui.util.StockSearchPanel;
+import net.froihofer.dsfinance.bank.client.ui.util.UiFactory;
 
 /**
  * Employee view: customer registration, customer search,
@@ -21,13 +18,9 @@ import net.froihofer.dsfinance.bank.client.ui.customer.CustomerPanel;
  *
  * Layout:
  *   NORTH  - [Create Customer form] | [Search Customer: search bar + table]
- *   CENTER - [Available Stocks: search bar + table + actions]
+ *   CENTER - [Available Stocks: StockSearchPanel]
  *            [Customer Portfolio: table]
  *   SOUTH  - summary labels
- *
- * Every "search + table (+ actions)" block is built with the same helpers
- * (createSearchBar, createButtonBar, createTableSection), so all of them
- * look and behave the same way.
  */
 public class EmployeePanel extends JPanel {
 
@@ -49,25 +42,25 @@ public class EmployeePanel extends JPanel {
     private final JTextField customerSearchField = new JTextField(15);
     private final JButton customerSearchButton = new JButton("Search");
     private final JTable customerTable =
-            createTable("Customer ID", "First Name", "Last Name");
+            UiFactory.createTable("Customer ID", "First Name", "Last Name");
 
     // ==================== Stocks ====================
 
-    private final JTextField stockSearchField = new JTextField(25);
-    private final JButton stockSearchButton = new JButton("Search");
-    private final JTable stockTable =
-            createTable("Company", "Symbol", "Price", "Market Cap");
     private final JButton buyButton = new JButton("Buy for Customer");
     private final JButton sellButton = new JButton("Sell for Customer");
     private final JButton historyButton = new JButton("History");
+    private final StockSearchPanel stockSearch = new StockSearchPanel(
+            "Available Stocks", buyButton, sellButton, historyButton);
 
     // ==================== Portfolio & summary ====================
 
-    private final JTable portfolioTable =
-            createTable("Company", "Shares", "Invested Value", "Current Value");
+    private final JTable portfolioTable = UiFactory.createTable(
+            "Company", "Shares", "Invested Value", "Current Value");
     private final JLabel totalPortfolioValueLabel =
             new JLabel("Total Portfolio Value: 0.00");
     private final JLabel bankVolumeLabel = new JLabel("Bank Volume: 0.00");
+
+    private final CustomerSoapClient customerSoapClient = new CustomerSoapClient();
 
     public EmployeePanel() {
         setLayout(new BorderLayout(10, 10));
@@ -85,10 +78,10 @@ public class EmployeePanel extends JPanel {
 
         section.add(createCustomerForm());
 
-        JPanel customerSearch = createTableSection(
+        JPanel customerSearch = UiFactory.createTableSection(
                 "Search Customer",
                 customerTable,
-                createSearchBar("Customer ID / Name:",
+                UiFactory.createSearchBar("Customer ID / Name:",
                         customerSearchField, customerSearchButton),
                 null);
         customerSearch.setPreferredSize(new Dimension(400, 100));
@@ -101,18 +94,9 @@ public class EmployeePanel extends JPanel {
         JPanel section = new JPanel();
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
 
-        section.add(createTableSection(
-                "Available Stocks",
-                stockTable,
-                createSearchBar("Company Name:",
-                        stockSearchField, stockSearchButton),
-                createButtonBar(buyButton, sellButton, historyButton)));
-
-        section.add(createTableSection(
-                "Customer Portfolio",
-                portfolioTable,
-                null,
-                null));
+        section.add(stockSearch);
+        section.add(UiFactory.createTableSection(
+                "Customer Portfolio", portfolioTable, null, null));
 
         return section;
     }
@@ -141,70 +125,9 @@ public class EmployeePanel extends JPanel {
         return form;
     }
 
-    // ==================== Reusable UI building blocks ====================
-
-    /** Titled box: optional bar on top, scrollable table, optional bar below. */
-    private static JPanel createTableSection(String title, JTable table,
-                                             JComponent top, JComponent bottom) {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder(title));
-
-        if (top != null) {
-            panel.add(top, BorderLayout.NORTH);
-        }
-        panel.add(new JScrollPane(table), BorderLayout.CENTER);
-        if (bottom != null) {
-            panel.add(bottom, BorderLayout.SOUTH);
-        }
-        return panel;
-    }
-
-    /** Label + text field + button; Enter in the field triggers the button. */
-    private static JPanel createSearchBar(String label, JTextField field,
-                                          JButton button) {
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        bar.add(new JLabel(label));
-        bar.add(field);
-        bar.add(button);
-        field.addActionListener(e -> button.doClick());
-        return bar;
-    }
-
-    private static JPanel createButtonBar(JButton... buttons) {
-        JPanel bar = new JPanel();
-        for (JButton button : buttons) {
-            bar.add(button);
-        }
-        return bar;
-    }
-
     private static void addFormRow(JPanel form, String label, JComponent field) {
         form.add(new JLabel(label));
         form.add(field);
-    }
-
-    private static JTable createTable(String... columns) {
-        return new JTable(new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
-    }
-
-    private static void replaceRows(JTable table, List<Object[]> rows) {
-        DefaultTableModel model = (DefaultTableModel) table.getModel();
-        model.setRowCount(0);
-        rows.forEach(model::addRow);
-    }
-
-    private void showError(String message, ExecutionException e) {
-        Throwable cause = e.getCause() != null ? e.getCause() : e;
-        JOptionPane.showMessageDialog(
-                this,
-                message + "\n" + cause.getMessage(),
-                "Error",
-                JOptionPane.ERROR_MESSAGE);
     }
 
     // ==================== Accessors for MainFrame wiring ====================
@@ -222,10 +145,24 @@ public class EmployeePanel extends JPanel {
     }
 
     public JButton getStockSearchButton() {
-        return stockSearchButton;
+        return stockSearch.getSearchButton();
+    }
+
+    public JButton getHistoryButton() {return historyButton;}
+
+    public StockSearchPanel getStockSearch() {
+        return stockSearch;
     }
 
     // ==================== Actions ====================
+
+    public void searchStocks(String username, String password) {
+        stockSearch.searchStocks(username, password);
+    }
+
+    public void showHistory(String username, String password) {
+        stockSearch.showHistory(username, password);
+    }
 
     public void createCustomer(String username, String password) {
 
@@ -249,8 +186,7 @@ public class EmployeePanel extends JPanel {
 
             @Override
             protected CustomerDTO doInBackground() {
-                return new CustomerSoapClient()
-                        .createCustomer(data, username, password);
+                return customerSoapClient.createCustomer(data, username, password);
             }
 
             @Override
@@ -266,7 +202,8 @@ public class EmployeePanel extends JPanel {
                     Thread.currentThread().interrupt();
 
                 } catch (ExecutionException e) {
-                    showError("Customer creation failed.", e);
+                    UiFactory.showError(EmployeePanel.this,
+                            "Customer creation failed.", e);
 
                 } finally {
                     data.setPassword(null);
@@ -277,116 +214,54 @@ public class EmployeePanel extends JPanel {
         }.execute();
     }
 
-    /**
-     * Fills the customer search table. Call this from the SwingWorker of the
-     * customer search once the SOAP operation exists.
-     */
+    public void findCustomer(String username, String password) {
 
-    public void findCustomer(String username, String password)
-    {
-        getCustomerSearchButton().setEnabled(false);
-
-        // Execute the SOAP request outside the UI thread
-        new SwingWorker<List<CustomerDTO>, Void>() {
-            String searchText = customerSearchField.getText().trim();
-            CustomerSoapClient customerSoapClient = new CustomerSoapClient();
-
-
-                @Override
-                protected List<CustomerDTO> doInBackground () {
-                Long customerId = parseId(searchText);
-                if(customerId != null)
-                {
-                    CustomerDTO customer = customerSoapClient.findCustomerById(customerId, username, password);
-                    return List.of(customer);
-                }
-
-
-                return customerSoapClient.findCustomerName(searchText, username, password);
-
-                }
-
-
-            @Override
-            protected void done() {
-                try {
-                    List<CustomerDTO> customerDTOList = get();
-                    showCustomers(customerDTOList);
-
-
-
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-
-                } catch (ExecutionException e) {
-                    showError("Customer search failed.", e);
-
-                } finally {
-                    getCustomerSearchButton().setEnabled(true);
-                }
-            }
-        }.execute();
-
-
-    }
-
-    public void searchStocks(String username, String password) {
-
-        String companyName = stockSearchField.getText().trim();
-
-        if (companyName.isEmpty()) {
+        // Read input on the UI thread
+        String searchText = getCustomerSearchQuery();
+        if (searchText.isEmpty()) {
             return;
         }
 
-        stockSearchButton.setEnabled(false);
-        StockSoapClient stockSoapClient = new StockSoapClient();
+        customerSearchButton.setEnabled(false);
 
-
-        new SwingWorker<List<StockDTO>, Void>() {
+        // Execute the SOAP request outside the UI thread
+        new SwingWorker<List<CustomerDTO>, Void>() {
 
             @Override
-            protected List<StockDTO> doInBackground() {
-                return stockSoapClient.searchStocks(companyName, username, password);
+            protected List<CustomerDTO> doInBackground() {
+                Long customerId = parseId(searchText);
+
+                if (customerId != null) {
+                    CustomerDTO customer = customerSoapClient
+                            .findCustomerById(customerId, username, password);
+                    return customer == null ? List.of() : List.of(customer);
+                }
+
+                return customerSoapClient
+                        .findCustomerName(searchText, username, password);
             }
 
             @Override
             protected void done() {
                 try {
-                    List<StockDTO> stocks = get();
-
-                    DefaultTableModel model =
-                            (DefaultTableModel) stockTable.getModel();
-
-                    model.setRowCount(0);
-
-                    for (StockDTO stock : stocks) {
-                        model.addRow(new Object[]{
-                                stock.getCompanyName(),
-                                stock.getSymbol(),
-                                stock.getLastTradePrice(),
-                                stock.getMarketCapitalization()
-                        });
-                    }
+                    showCustomers(get());
 
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
 
                 } catch (ExecutionException e) {
-                    JOptionPane.showMessageDialog(
-                            EmployeePanel.this,
-                            "Stock search failed",
-                            "Error",
-                            JOptionPane.ERROR_MESSAGE
-                    );
+                    UiFactory.showError(EmployeePanel.this,
+                            "Customer search failed.", e);
+
                 } finally {
-                    stockSearchButton.setEnabled(true);
+                    customerSearchButton.setEnabled(true);
                 }
             }
         }.execute();
     }
 
     public void showCustomers(List<CustomerDTO> customers) {
-        replaceRows(customerTable, customers.stream()
+        UiFactory.replaceRows(customerTable, customers.stream()
                 .map(c -> new Object[]{
                         c.getCustomerId(),
                         c.getFirstName(),
